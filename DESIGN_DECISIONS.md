@@ -140,14 +140,14 @@ Construct a single parameterised multi-row `INSERT ... VALUES ($1,$2,...), ($7,$
 **Date:** 2026-04-01
 
 ### Context
-In containerised environments (Docker, Kubernetes), SIGTERM is sent before the process is killed. In-flight requests should be allowed to complete.
+In containerised environments (Docker), SIGTERM is sent before the process is killed. In-flight requests should be allowed to complete.
 
 ### Decision
 On SIGTERM/SIGINT: stop accepting new connections, drain existing ones, close the DB pool and Redis, then exit. Force-exit after 10 seconds.
 
 ### Rationale
 - `server.close()` stops accepting new connections but lets in-flight requests finish.
-- The 10-second hard timeout prevents the container runtime from waiting indefinitely (Kubernetes default grace period is 30 seconds, giving ample margin).
+- The 10-second hard timeout prevents the container runtime from waiting indefinitely.
 - DB pool and Redis are closed after the HTTP server drains, ensuring in-flight queries complete before connection teardown.
 
 ---
